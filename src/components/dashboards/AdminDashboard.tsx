@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { StatCard } from '@/components/dashboard/StatCard';
+import { SeriesBarCard } from '@/components/dashboard/SeriesBarCard';
+import '@/dashboard-theme.css';
 import { SeriesSummaryTable } from '@/components/dashboard/SeriesSummaryTable';
 import { Users, GraduationCap, BookOpen, MessageSquare, FileText, DollarSign, Clock, CheckCircle, User, Calendar, UserCog, Download, Loader2, Eye, Briefcase } from 'lucide-react';
 import { AccountantDashboard } from '@/components/dashboards/AccountantDashboard';
@@ -586,6 +588,13 @@ export function AdminDashboard() {
         <StatCard title="Secretaries" value={secretariesCount.toLocaleString()} subtitle="All secretaries" icon={UserCog} variant="success" bgStyle="silk" />
         <StatCard title="Feedback" value={feedbackCount.toLocaleString()} subtitle="Pending response" icon={MessageSquare} variant="warning" bgStyle="cherries" />
       </div>
+
+      <SeriesBarCard
+        title="Summary of Series"
+        subtitle={`Academic Year: ${selectedYear}`}
+        badge="All classes"
+        data={seriesLabels.map((label) => ({ label, value: averagePerSeries[label] }))}
+      />
 
       <BeemBalanceCard />
 

@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSecureQuery } from '@/hooks/useSecureQuery';
 import { terms } from '@/data/mockData';
 import { useAcademicYears } from '@/hooks/useAcademicYears';
+import { StatCard } from '@/components/dashboard/StatCard';
 import { SeriesSummaryTable } from '@/components/dashboard/SeriesSummaryTable';
 import { SeriesPerformanceChart } from '@/components/dashboard/SeriesPerformanceChart';
 import { getTestDisplayName, getTestsForClass, getFilterLabel, calculateGradeForClass, isPrimaryClass, getSeriesCountForClass, usesCATSeries, getSeriesLabel } from '@/utils/seniorGrading';
@@ -357,49 +358,28 @@ export function TeacherDashboard() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              My Classes
-            </CardTitle>
-            <ClipboardList className="w-5 h-5 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{teacher.classes?.length || 0}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {teacher.classes?.join(', ') || 'None assigned'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Students
-            </CardTitle>
-            <Users className="w-5 h-5 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground mt-1">In your classes</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              My Subjects
-            </CardTitle>
-            <BookOpen className="w-5 h-5 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{teacher.subjects?.length || 0}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {teacher.subjects?.join(', ') || 'None assigned'}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard
+          title="My Classes"
+          value={String(teacher.classes?.length || 0)}
+          subtitle={teacher.classes?.join(', ') || 'None assigned'}
+          icon={ClipboardList}
+          variant="primary"
+        />
+        <StatCard
+          title="Total Students"
+          value={String(totalStudents)}
+          subtitle="In your classes"
+          icon={Users}
+          variant="accent"
+        />
+        <StatCard
+          title="My Subjects"
+          value={String(teacher.subjects?.length || 0)}
+          subtitle={teacher.subjects?.join(', ') || 'None assigned'}
+          icon={BookOpen}
+          variant="warning"
+        />
       </div>
 
       {/* Classes breakdown */}
@@ -409,13 +389,24 @@ export function TeacherDashboard() {
             <CardTitle>Students per Class</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {studentCounts.map((item) => (
-                <div key={item.class} className="p-4 bg-muted rounded-lg text-center">
-                  <p className="text-2xl font-bold">{item.count}</p>
-                  <p className="text-sm text-muted-foreground">{item.class}</p>
-                </div>
-              ))}
+            <div className="space-y-4">
+              {studentCounts.map((item) => {
+                const max = Math.max(...studentCounts.map((c) => c.count), 1);
+                return (
+                  <div key={item.class}>
+                    <div className="mb-1.5 flex items-center justify-between text-sm">
+                      <span className="font-bold">{item.class}</span>
+                      <span className="font-semibold text-muted-foreground">{item.count}</span>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${(item.count / max) * 100}%`, background: 'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--gold)))' }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>

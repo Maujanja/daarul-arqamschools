@@ -1016,19 +1016,20 @@ export function ParentDashboard() {
   return (
     <div className="space-y-8">
       {/* Student Profile Hero Section - Picha juu kabisa */}
-      <div className="card-elevated p-6 animate-fade-in bg-gradient-to-br from-primary/10 to-accent/10">
-        <div className="flex flex-col items-center text-center gap-4">
+      <div className="das-hero relative overflow-hidden rounded-[1.5rem] p-5 sm:p-6 animate-fade-in shadow-lg text-white bg-gradient-to-br from-[hsl(172_66%_13%)] via-[hsl(172_60%_21%)] to-[hsl(172_58%_31%)]">
+        <div aria-hidden className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full" style={{ background: 'radial-gradient(circle, hsl(var(--gold) / 0.35), transparent 70%)' }} />
+        <div className="relative flex flex-col items-center text-center gap-4">
           {/* Large Student Avatar */}
-          <Avatar className="w-32 h-32 border-4 border-primary/20 shadow-xl">
+          <Avatar className="w-24 h-24 border-4 border-white/30 shadow-xl">
             <AvatarImage src={studentAvatarUrl || undefined} alt={childName} />
-            <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-primary-foreground text-4xl font-bold">
+            <AvatarFallback className="bg-[hsl(var(--gold))] text-[hsl(var(--gold-foreground))] text-3xl font-extrabold">
               {childName.split(' ').map(n => n[0]).join('')}
             </AvatarFallback>
           </Avatar>
           
           {/* Student Name and Info */}
           <div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-primary drop-shadow-sm">{childName}</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white">{childName}</h2>
             <p className="text-muted-foreground mt-1">
               Class {childClass}{childStream ? ` ${childStream}` : ''} • {childBoardingType === 'boarding' ? 'Boarding' : 'Day'} Student
             </p>

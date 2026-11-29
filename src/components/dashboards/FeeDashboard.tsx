@@ -1571,36 +1571,28 @@ export function FeeDashboard({ isAdminMode = false }: { isAdminMode?: boolean } 
       {/* Recent Payments */}
       <div className="card-elevated p-6 animate-fade-in">
         <h3 className="font-display font-semibold text-lg mb-6 text-card-foreground">Recent Payments</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Student</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Class</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Date</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Method</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {feePayments.slice(0, 10).map((payment) => (
-                <tr key={payment.id} className="border-b border-border/50 table-row-hover">
-                  <td className="py-4 px-4 font-medium text-card-foreground">{payment.students?.full_name || 'N/A'}</td>
-                  <td className="py-4 px-4 text-card-foreground">{payment.students?.class || 'N/A'}</td>
-                  <td className="py-4 px-4 text-card-foreground">{new Date(payment.payment_date).toLocaleDateString()}</td>
-                  <td className="py-4 px-4 text-card-foreground">{payment.payment_method}</td>
-                  <td className="py-4 px-4 text-right font-medium text-success">TZS {Number(payment.amount).toLocaleString()}</td>
-                </tr>
-              ))}
-              {feePayments.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                    No payments recorded yet
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="space-y-2.5">
+          {feePayments.slice(0, 10).map((payment) => {
+            const name = payment.students?.full_name || 'N/A';
+            const initials = name.split(' ').filter(Boolean).map((p: string) => p[0]).join('').slice(0, 2).toUpperCase();
+            return (
+              <div key={payment.id} className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-3 py-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-extrabold text-primary">
+                  {initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-card-foreground">{name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {payment.students?.class || 'N/A'} · {new Date(payment.payment_date).toLocaleDateString()} · {payment.payment_method}
+                  </p>
+                </div>
+                <p className="whitespace-nowrap text-sm font-extrabold text-success">+TZS {Number(payment.amount).toLocaleString()}</p>
+              </div>
+            );
+          })}
+          {feePayments.length === 0 && (
+            <p className="py-8 text-center text-muted-foreground">No payments recorded yet</p>
+          )}
         </div>
       </div>
 
