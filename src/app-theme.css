@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Daarul-Arqam app theme: typography, frames/borders, cards, menus, dialogs,
+   tables and spacing. Loaded globally from main.tsx (visual only).
+   ========================================================================== */
+
+/* ----- Typography ----- */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { font-feature-settings: 'cv11', 'ss01'; letter-spacing: -0.003em; }
+main[data-app-scroll-container] h1 {
+  font-size: clamp(1.45rem, 5.2vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+main[data-app-scroll-container] h1 + p {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+main[data-app-scroll-container] h2.font-display,
+main[data-app-scroll-container] h3.font-display { font-weight: 800; letter-spacing: -0.015em; }
+label, [data-radix-label] { font-weight: 700; font-size: 0.8125rem; letter-spacing: 0; }
+::selection { background: hsl(var(--primary) / 0.2); }
+
+/* ----- Frames: cards, panels and borders ----- */
+.card-elevated,
+main[data-app-scroll-container] [class*="rounded-lg"][class*="border"][class*="bg-card"] {
+  border-color: hsl(var(--border));
+}
+main[data-app-scroll-container] hr,
+main[data-app-scroll-container] [role="separator"] { border-color: hsl(var(--border)); background-color: hsl(var(--border)); }
+main[data-app-scroll-container] .border-t.border-border,
+main[data-app-scroll-container] .border-b.border-border { border-color: hsl(var(--border) / 0.8); }
+
+/* Soft tinted info panels (old bg-primary/5, bg-muted blocks) */
+main[data-app-scroll-container] .rounded-lg.bg-muted\/50,
+main[data-app-scroll-container] .rounded-lg.bg-muted\/30 { border-radius: 1rem; }
+main[data-app-scroll-container] .rounded-lg.bg-primary\/10,
+main[data-app-scroll-container] .rounded-lg.bg-accent\/10,
+main[data-app-scroll-container] .rounded-lg.bg-success\/10,
+main[data-app-scroll-container] .rounded-lg.bg-warning\/10,
+main[data-app-scroll-container] .rounded-lg.bg-destructive\/10 { border-radius: 1rem; }
+
+/* ----- Inputs & controls ----- */
+.input-enhanced { background: hsl(var(--card)) !important; border-color: hsl(var(--input)) !important; border-radius: 0.85rem; }
+input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible {
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18);
+  border-color: hsl(var(--primary));
+}
+[role="switch"][data-state="checked"], [role="checkbox"][data-state="checked"] { background-color: hsl(var(--primary)); border-color: hsl(var(--primary)); }
+[role="progressbar"] { height: 0.6rem; border-radius: 999px; background: hsl(var(--muted)); }
+[role="progressbar"] > div { background: linear-gradient(90deg, hsl(var(--accent)), hsl(var(--gold))) !important; border-radius: 999px; }
+
+/* ----- Dialogs, sheets, menus, popovers ----- */
+[role="dialog"] {
+  border-radius: 1.5rem !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+[role="dialog"] h2 { font-weight: 800; letter-spacing: -0.015em; font-size: 1.15rem; }
+[data-radix-popper-content-wrapper] > [role="menu"],
+[data-radix-popper-content-wrapper] > [role="listbox"],
+[data-radix-popper-content-wrapper] [data-radix-select-viewport],
+[role="menu"], [role="listbox"] {
+  border-radius: 1rem !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: 0.35rem;
+}
+[role="menuitem"], [role="option"] { border-radius: 0.65rem; font-weight: 600; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+[data-sonner-toast] { border-radius: 1rem !important; box-shadow: var(--shadow-lg) !important; font-family: inherit !important; }
+[role="alert"] { border-radius: 1rem; }
+
+/* ----- Tables: framed, with soft headers ----- */
+main[data-app-scroll-container] div:has(> table) {
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.1rem;
+  background: hsl(var(--card));
+}
+main[data-app-scroll-container] table tbody tr { transition: background-color 0.15s; }
+main[data-app-scroll-container] table tbody tr:hover { background: hsl(var(--primary) / 0.04); }
+main[data-app-scroll-container] table td { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+
+/* ----- Scrollbars ----- */
+* { scrollbar-width: thin; scrollbar-color: hsl(var(--primary) / 0.35) transparent; }
+
+/* ----- Density: calmer spacing, closer to the app design on phones ----- */
+@media (max-width: 639px) {
+  main[data-app-scroll-container] .space-y-8,
+  main[data-app-scroll-container] .space-y-6 { display: flex; flex-direction: column; gap: 1.15rem; }
+  main[data-app-scroll-container] .space-y-8 > *,
+  main[data-app-scroll-container] .space-y-6 > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+  main[data-app-scroll-container] .card-elevated.p-6 { padding: 1rem !important; }
+  main[data-app-scroll-container] .card-elevated.p-12 { padding: 2rem 1.25rem !important; }
+  main[data-app-scroll-container] .gap-6 { gap: 0.875rem !important; }
+}
