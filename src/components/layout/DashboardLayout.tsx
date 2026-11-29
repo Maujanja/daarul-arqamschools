@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Navigate, useLocation } from 'react-router-dom';
 import dasLogo from '@/assets/das-logo.png';
 import { NotificationBell } from './NotificationBell';
-import { BottomNav } from './BottomNav';
+import { BottomNav } from './TabBar';
 import { QuickActions } from './QuickActions';
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from './ScrollReveal';
