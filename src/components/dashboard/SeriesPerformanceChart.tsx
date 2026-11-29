@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Download } from 'lucide-react';
+import { Download, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -43,6 +43,9 @@ export function SeriesPerformanceChart({
   pdfFileName = 'performance_chart'
 }: SeriesPerformanceChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+
+  const trendValues = (seriesKeys[0] ? data.map((d) => d[seriesKeys[0]]).filter((v): v is number => typeof v === 'number') : []);
+  const trendDelta = trendValues.length > 1 ? trendValues[trendValues.length - 1] - trendValues[trendValues.length - 2] : null;
 
   const handleDownloadPDF = async () => {
     try {
@@ -114,8 +117,8 @@ export function SeriesPerformanceChart({
 
   if (data.length === 0 || seriesKeys.length === 0) {
     return (
-      <div className="card-elevated p-6 animate-fade-in">
-        <h3 className="font-display font-semibold text-lg mb-2 text-card-foreground">{title}</h3>
+      <div className="card-elevated p-5 sm:p-6 animate-fade-in">
+        <h3 className="font-display text-base font-extrabold mb-2 text-card-foreground">{title}</h3>
         {subtitle && <p className="text-sm text-muted-foreground mb-4">{subtitle}</p>}
         <div className="h-[300px] flex items-center justify-center text-muted-foreground">
           No data available
@@ -125,20 +128,32 @@ export function SeriesPerformanceChart({
   }
 
   return (
-    <div className="card-elevated p-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
-        <div>
-          <h3 className="font-display font-semibold text-lg text-card-foreground">{title}</h3>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+    <div className="card-elevated p-5 sm:p-6 animate-fade-in">
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <TrendingUp className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-extrabold leading-tight text-card-foreground">{title}</h3>
+            {subtitle && <p className="text-xs font-medium text-muted-foreground">{subtitle}</p>}
+          </div>
         </div>
-        <Button variant="outline" size="sm" onClick={handleDownloadPDF} className="flex items-center gap-2">
-          <Download className="w-4 h-4" />
-          Download PDF
-        </Button>
+        <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
+          {trendDelta !== null && (
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${trendDelta >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>
+              {trendDelta >= 0 ? '▲ Improving' : '▼ Declining'}
+            </span>
+          )}
+          <Button variant="outline" size="sm" onClick={handleDownloadPDF} className="flex items-center gap-2" aria-label="Download PDF">
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">PDF</span>
+          </Button>
+        </div>
       </div>
       <div ref={chartRef} className={data.length >= 6 ? "h-[420px] bg-card p-2 rounded" : "h-[350px] bg-card p-2 rounded"}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 10, right: 30, left: 20, bottom: data.length >= 6 ? 70 : 10 }}>
+          <LineChart data={data} margin={{ top: 10, right: 14, left: -12, bottom: data.length >= 6 ? 44 : 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="name" 
@@ -146,7 +161,7 @@ export function SeriesPerformanceChart({
               fontSize={data.length > 10 ? 9 : 11}
               tickLine={false}
               axisLine={false}
-              padding={{ left: 20, right: 20 }}
+              padding={{ left: 12, right: 12 }}
               interval={0}
               angle={data.length >= 6 ? -35 : 0}
               textAnchor={data.length >= 6 ? 'end' : 'middle'}
@@ -168,14 +183,16 @@ export function SeriesPerformanceChart({
               labelStyle={{ color: 'hsl(var(--card-foreground))', fontWeight: 600 }}
               formatter={(value: number) => [`${Math.round(value)}%`, '']}
             />
-            <Legend wrapperStyle={{ paddingTop: '10px', position: 'relative', bottom: 0 }} verticalAlign="top" />
+            {seriesKeys.length > 1 && (
+              <Legend wrapperStyle={{ paddingTop: '10px', position: 'relative', bottom: 0, fontSize: 12 }} verticalAlign="top" />
+            )}
             {seriesKeys.map((key, index) => (
               <Line
                 key={key}
                 type="monotone"
                 dataKey={key}
                 stroke={colors[index % colors.length]}
-                strokeWidth={2}
+                strokeWidth={3}
                 dot={{ fill: colors[index % colors.length], strokeWidth: 2, r: 4 }}
                 activeDot={{ r: 6, strokeWidth: 2 }}
                 connectNulls
