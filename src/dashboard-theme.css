@@ -1,0 +1,101 @@
+/* Dashboard theme: charts, section icons, tables, quick actions (Daarul-Arqam design) */
+/* ===== Dashboard charts, cards and icons (Daarul-Arqam design) ===== */
+.recharts-cartesian-grid line {
+  stroke-dasharray: 2 6;
+  stroke-opacity: 0.75;
+}
+.recharts-cartesian-axis-tick-value {
+  font-weight: 600;
+}
+.recharts-line-curve,
+.recharts-area-curve {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.recharts-dot {
+  fill: #fff !important; /* hollow ring dots */
+}
+.recharts-default-tooltip {
+  background: hsl(var(--sidebar-background)) !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: 10px 14px !important;
+}
+.recharts-default-tooltip .recharts-tooltip-label {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+.recharts-default-tooltip .recharts-tooltip-item {
+  color: hsl(var(--gold)) !important;
+}
+.recharts-legend-item-text {
+  font-weight: 600;
+}
+
+/* Icon tiles in section headers */
+main[data-app-scroll-container] :is(h2, h3) > svg:first-child:not(.animate-spin) {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  padding: 0.5rem;
+  flex: none;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+/* Table headers */
+main[data-app-scroll-container] table thead th {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: hsl(var(--muted) / 0.6);
+}
+
+/* Quick action tiles */
+.quick-action-button {
+  min-height: 5.75rem !important;
+  padding: 0.85rem 0.5rem !important;
+  gap: 0.55rem !important;
+}
+.quick-action-button > svg:first-child {
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  padding: 0.65rem;
+  border-radius: 0.9rem;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+.quick-action-label {
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+@media (max-width: 639px) {
+  .quick-action-description {
+    display: none;
+  }
+}
+
+/* Parent hero card (dark gradient) */
+.das-hero .text-muted-foreground { color: rgb(255 255 255 / 0.75) !important; }
+.das-hero .text-primary { color: #fff !important; }
+.das-hero .gradient-text {
+  background: none !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.das-hero .bg-primary\/10 { background: rgb(255 255 255 / 0.15) !important; }
+.das-hero .border-border { border-color: rgb(255 255 255 / 0.25) !important; }
+
+/* Card titles from the shared Card component */
+main[data-app-scroll-container] h3.text-2xl.font-semibold {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Long values inside compact stat cards */
+.stat-card p.text-2xl,
+.stat-card p.sm\:text-3xl {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
