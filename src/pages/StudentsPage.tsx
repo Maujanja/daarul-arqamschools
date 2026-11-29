@@ -699,23 +699,30 @@ export default function StudentsPage() {
 
         {/* Students Grid */}
         {filteredStudents.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {filteredStudents.map((student, index) => (
-              <div 
-                key={student.id} 
-                className="card-elevated p-6 animate-slide-up"
+              <div
+                key={student.id}
+                className="card-elevated p-4 animate-slide-up"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <Avatar className="w-14 h-14 border-2 border-primary/20">
+                <div className="flex items-center gap-3">
+                  <Avatar className="w-12 h-12 shrink-0 border-2 border-primary/15">
                     <AvatarImage src={student.avatar_url || undefined} alt={student.full_name} />
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-lg">
-                      {student.full_name.split(' ').map(n => n[0]).join('')}
+                    <AvatarFallback className="bg-primary/10 text-primary font-extrabold text-base">
+                      {student.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                     </AvatarFallback>
                   </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display font-extrabold text-[15px] leading-tight text-card-foreground truncate">{student.full_name}</h3>
+                    <p className="text-xs font-medium text-muted-foreground truncate">
+                      {student.stream ? `${student.class} ${student.stream}` : student.class} · Roll {student.roll_number}
+                    </p>
+                  </div>
+                  <GradeBadge grade={student.grade} />
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full">
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -771,42 +778,27 @@ export default function StudentsPage() {
                   </DropdownMenu>
                 </div>
 
-                <h3 className="font-display font-semibold text-lg text-card-foreground mb-1">{student.full_name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">Roll No: {student.roll_number}</p>
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm">
-                    <GraduationCap className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Class:</span>
-                    <span className="font-medium text-card-foreground">
-                      {student.stream ? `${student.class} ${student.stream}` : student.class}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Users className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Type:</span>
-                    <span className={`font-medium capitalize ${student.boarding_type === 'boarding' ? 'text-primary' : 'text-card-foreground'}`}>
-                      {student.boarding_type === 'boarding' ? 'Boarding' : 'Day'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Admission:</span>
-                    <span className="font-medium text-card-foreground">{new Date(student.admission_date).toLocaleDateString()}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <User className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Gender:</span>
-                    <span className="font-medium text-card-foreground">{student.gender || 'N/A'}</span>
-                  </div>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${student.boarding_type === 'boarding' ? 'bg-teal-100 text-teal-700' : 'bg-slate-100 text-slate-600'}`}>
+                    {student.boarding_type === 'boarding' ? 'Boarding' : 'Day'}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold capitalize text-slate-600">{student.gender || 'N/A'}</span>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">
+                    Admitted {new Date(student.admission_date).toLocaleDateString()}
+                  </span>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Average</p>
-                    <p className="font-bold text-primary">{student.averageMarks}%</p>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, Number(student.averageMarks) || 0))}%`,
+                        background: 'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--gold)))',
+                      }}
+                    />
                   </div>
-                  <GradeBadge grade={student.grade} />
+                  <span className="text-sm font-extrabold text-primary">{student.averageMarks}%</span>
                 </div>
               </div>
             ))}

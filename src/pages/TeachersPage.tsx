@@ -459,24 +459,33 @@ export default function TeachersPage() {
         </div>
 
         {/* Teachers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {filteredTeachers.map((teacher, index) => {
             const teacherAssignments = getTeacherAssignments(teacher.id);
             const assignedClasses = Object.keys(teacherAssignments);
-            
+
             return (
-              <div 
-                key={teacher.id} 
-                className="card-elevated p-6 animate-slide-up"
+              <div
+                key={teacher.id}
+                className="card-elevated p-4 animate-slide-up"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-accent to-success flex items-center justify-center text-primary-foreground font-bold text-lg">
-                    {teacher.full_name.split(' ').map(n => n[0]).join('')}
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center font-extrabold text-base">
+                    {teacher.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display font-extrabold text-[15px] leading-tight text-card-foreground truncate">
+                      {teacher.full_name}
+                    </h3>
+                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1 truncate">
+                      <Mail className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{teacher.email}</span>
+                    </p>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full">
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -507,37 +516,28 @@ export default function TeachersPage() {
                   </DropdownMenu>
                 </div>
 
-                <h3 className="font-display font-semibold text-lg text-card-foreground mb-1">
-                  {teacher.full_name}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4 flex items-center gap-1">
-                  <Mail className="w-3 h-3" />
-                  {teacher.email}
-                </p>
-
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2 text-sm">
-                    <Users className="w-4 h-4 text-muted-foreground mt-0.5" />
-                    <div>
-                      <span className="text-muted-foreground">Classes: </span>
-                      <span className="font-medium text-card-foreground">
-                        {assignedClasses.length > 0 ? assignedClasses.join(', ') : 'None assigned'}
-                      </span>
-                    </div>
-                  </div>
-                  {assignedClasses.length > 0 && (
-                    <div className="text-xs text-muted-foreground pl-6 space-y-1">
-                      {assignedClasses.slice(0, 3).map(cls => (
-                        <div key={cls}>
-                          <span className="font-medium">{cls}:</span> {teacherAssignments[cls].join(', ')}
-                        </div>
-                      ))}
-                      {assignedClasses.length > 3 && (
-                        <div className="text-primary">+{assignedClasses.length - 3} more classes</div>
-                      )}
-                    </div>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {assignedClasses.length > 0 ? (
+                    assignedClasses.slice(0, 4).map(cls => (
+                      <span key={cls} className="rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-teal-700">{cls}</span>
+                    ))
+                  ) : (
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">None assigned</span>
+                  )}
+                  {assignedClasses.length > 4 && (
+                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">+{assignedClasses.length - 4} more</span>
                   )}
                 </div>
+
+                {assignedClasses.length > 0 && (
+                  <div className="mt-2.5 space-y-1 text-xs text-muted-foreground">
+                    {assignedClasses.slice(0, 3).map(cls => (
+                      <div key={cls} className="truncate">
+                        <span className="font-bold text-card-foreground">{cls}:</span> {teacherAssignments[cls].join(', ')}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
