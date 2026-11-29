@@ -27,7 +27,7 @@ import DormitoriesPage from "./pages/DormitoriesPage";
 import PerformanceLettersPage from "./pages/PerformanceLettersPage";
 import NotFound from "./pages/NotFound";
 import InstallPWA from "./components/InstallPWA";
-import IntroSplash from "./components/IntroSplash";
+import IntroSplash from "./components/AppIntro";
 import EnableNotifications from "./components/EnableNotifications";
 
 const queryClient = new QueryClient({
