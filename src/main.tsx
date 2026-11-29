@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./dashboard-theme.css";
+import "./app-theme.css";
 import { installPullToRefreshGuard } from "./utils/preventPullToRefresh";
 
 installPullToRefreshGuard();
