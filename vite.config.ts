@@ -11,8 +11,10 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      // Use the app's own animated loaders for lucide's <Loader2 /> spinner
+      { find: /^lucide-react$/, replacement: path.resolve(__dirname, "./src/lib/lucide-shim.ts") },
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+    ],
   },
 }));
