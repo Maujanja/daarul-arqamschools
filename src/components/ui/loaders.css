@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Daarul-Arqam loaders (from the CSS Loaders set: Part 1 #3 #4 #5, Part 2 #3 #4)
+   Colours follow the surrounding text colour (currentColor), so they work on
+   light cards, the teal buttons and the dark login card.
+   ========================================================================== */
+.ld {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  line-height: 0;
+  --c: currentColor;
+  --track: color-mix(in srgb, currentColor 16%, transparent);
+}
+.ld > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  scale: var(--k, 1);
+  translate: -50% -50%;
+}
+
+@keyframes ld-rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* ---- Part 1 #3: dashed ring with an arrow head (login) ---- */
+.ld-ring-arrow {
+  width: 48px;
+  height: 48px;
+  border-width: 3px;
+  border-style: dashed solid solid dotted;
+  border-color: var(--c) var(--c) transparent var(--c);
+  border-radius: 50%;
+  position: absolute;
+  animation: ld-rotation 1s linear infinite;
+}
+.ld-ring-arrow::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 31px;
+  border: 10px solid transparent;
+  border-right-color: var(--c);
+  transform: rotate(-40deg);
+}
+
+/* ---- Part 1 #4: pie that fills up (whole page) ---- */
+.ld-pie {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  transform: rotate(45deg);
+  background: var(--track);
+}
+.ld-pie::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 24px solid var(--c);
+  animation: ld-prixClipFix 2s infinite linear;
+}
+@keyframes ld-prixClipFix {
+  0% { clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0); }
+  25% { clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0); }
+  50% { clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%); }
+  75% { clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%); }
+  100% { clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0); }
+}
+
+/* ---- Part 1 #5: four balls that swap places (page sections) ---- */
+.ld-balls {
+  width: 50px;
+  height: 50px;
+  animation: ld-rotate 2s infinite;
+}
+.ld-balls::before,
+.ld-balls::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.ld-balls::before {
+  animation: ld-ball1 2s infinite;
+  background-color: var(--track);
+  box-shadow: 30px 0 0 var(--c);
+  margin-bottom: 10px;
+}
+.ld-balls::after {
+  animation: ld-ball2 2s infinite;
+  background-color: var(--c);
+  box-shadow: 30px 0 0 var(--track);
+}
+@keyframes ld-rotate {
+  0% { transform: rotate(0deg) scale(0.8); }
+  50% { transform: rotate(360deg) scale(1.2); }
+  100% { transform: rotate(720deg) scale(0.8); }
+}
+@keyframes ld-ball1 {
+  0% { box-shadow: 30px 0 0 var(--c); }
+  50% { box-shadow: 0 0 0 var(--c); margin-bottom: 0; transform: translate(15px, 15px); }
+  100% { box-shadow: 30px 0 0 var(--c); margin-bottom: 10px; }
+}
+@keyframes ld-ball2 {
+  0% { box-shadow: 30px 0 0 color-mix(in srgb, currentColor 32%, transparent); }
+  50% { box-shadow: 0 0 0 color-mix(in srgb, currentColor 32%, transparent); margin-top: -20px; transform: translate(15px, 15px); }
+  100% { box-shadow: 30px 0 0 color-mix(in srgb, currentColor 32%, transparent); margin-top: 0; }
+}
+
+/* ---- Part 2 #3: ripple (dialogs and small sections) ---- */
+.ld-ripple {
+  width: 48px;
+  height: 48px;
+}
+.ld-ripple::before,
+.ld-ripple::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c);
+  animation: ld-ripple 2s linear infinite;
+}
+.ld-ripple::after { animation-delay: 1s; }
+@keyframes ld-ripple {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* ---- Part 2 #4: gradient ring (buttons and inline actions) ---- */
+.ld-gring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background:
+    radial-gradient(farthest-side, var(--c) 94%, #0000) top/6px 6px no-repeat,
+    conic-gradient(#0000 30%, var(--c));
+  -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 0);
+  mask: radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 0);
+  animation: ld-rotation 1s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-ring-arrow, .ld-pie::before, .ld-balls, .ld-balls::before, .ld-balls::after,
+  .ld-ripple::before, .ld-ripple::after, .ld-gring { animation-duration: 4s; }
+}
