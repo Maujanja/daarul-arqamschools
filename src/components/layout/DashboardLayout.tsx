@@ -5,6 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import dasLogo from '@/assets/das-logo.png';
 import { NotificationBell } from './NotificationBell';
 import { BottomNav } from './TabBar';
+import { PageLoader } from '@/components/ui/loaders';
 import { QuickActions } from './QuickActions';
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from './ScrollReveal';
@@ -54,9 +55,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background text-muted-foreground">
-        Loading...
-      </div>
+      <PageLoader />
     );
   }
 
