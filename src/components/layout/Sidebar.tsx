@@ -22,7 +22,8 @@ import {
   UserCheck,
   Megaphone,
   BedDouble,
-  FileBadge
+  FileBadge,
+  Award
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['admin', 'teacher', 'parent', 'secretary', 'accountant', 'head_nursery', 'head_primary', 'head_secondary'] },
   { label: 'Students', icon: GraduationCap, href: '/students', roles: ['admin', 'teacher', 'secretary'] },
+  { label: 'Graduated Senior 4', icon: Award, href: '/graduated-students', roles: ['admin'] },
   { label: 'My Class Students', icon: Users, href: '/my-class-students', roles: ['teacher'] },
   { label: 'Dormitories', icon: BedDouble, href: '/dormitories', roles: ['admin', 'secretary', 'accountant', 'head_nursery', 'head_primary', 'head_secondary'] },
   { label: 'Teachers', icon: Users, href: '/teachers', roles: ['admin', 'head_nursery', 'head_primary', 'head_secondary'] },

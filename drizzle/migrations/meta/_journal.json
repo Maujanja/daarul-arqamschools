@@ -15,6 +15,13 @@
       "when": 1795763257243,
       "tag": "0001_class_announcements_and_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796116613513,
+      "tag": "0002_graduated_students_and_year_transitions",
+      "breakpoints": true
     }
   ]
 }

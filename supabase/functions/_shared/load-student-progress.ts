@@ -3,12 +3,13 @@ import { buildStudentProgress, type ProgressMark } from "./student-progress.ts";
 // Accept the server's service-role client only; callers establish authorization first.
 export async function loadStudentProgress(db: any, studentId: string, year: string, className?: string, throughTerm?: string) {
   const [studentResult, releasesResult, subjectsResult] = await Promise.all([
-    db.from("students").select("id,full_name,parent_id,class").eq("id", studentId).maybeSingle(),
+    db.from("students").select("id,full_name,parent_id,class,is_graduated").eq("id", studentId).maybeSingle(),
     db.from("result_release_statuses").select("class_name,term,academic_year,approved_by_admin").eq("academic_year", year).eq("approved_by_admin", true),
     db.from("subjects").select("id,name"),
   ]);
   for (const result of [studentResult, releasesResult, subjectsResult]) if (result.error) throw result.error;
   if (!studentResult.data) throw new Error("Student not found");
+  if (studentResult.data.is_graduated) throw new Error("Parent portal access is no longer active for graduated students.");
   const demoResult = await db.from("parent_progress_demo_accounts").select("marks,releases,academic_year")
     .eq("student_id", studentId).maybeSingle();
   if (demoResult.error) throw demoResult.error;

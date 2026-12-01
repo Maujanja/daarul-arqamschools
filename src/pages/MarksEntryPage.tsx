@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { GradeBadge } from '@/components/dashboard/GradeBadge';
 import { Button } from '@/components/ui/button';
@@ -205,14 +205,21 @@ export default function MarksEntryPage() {
     setShowAddSeriesDialog(false);
   };
 
+  const yearFilteredAssignments = useMemo(() => {
+    if (!isTeacher) return [];
+    if (!selectedYear) return teacherAssignments;
+    const forYear = teacherAssignments.filter(a => a.academic_year === selectedYear);
+    return forYear.length > 0 ? forYear : teacherAssignments;
+  }, [isTeacher, teacherAssignments, selectedYear]);
+
   const availableClasses = isTeacher 
-    ? [...new Set(teacherAssignments.map(a => a.class))]
+    ? [...new Set(yearFilteredAssignments.map(a => a.class))]
     : ALL_CLASSES;
 
   // Available streams for selected class - for teachers, filter by their assignments
   // If teacher's assignment has null stream, show all streams for that class (backward compat)
   const selectedClassAssignments = isTeacher
-    ? teacherAssignments.filter(a => a.class === selectedClass)
+    ? yearFilteredAssignments.filter(a => a.class === selectedClass)
     : [];
   const explicitAssignedStreams = [...new Set(selectedClassAssignments.filter(a => a.stream).map(a => a.stream!))];
   const availableStreams = isTeacher

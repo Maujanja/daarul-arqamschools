@@ -34,7 +34,8 @@ type AllowedTable =
   | "dorm_beds"
   | "dorm_assignments"
   | "dorm_allocation_history"
-  | "dorm_waiting_list";
+  | "dorm_waiting_list"
+  | "academic_year_transitions";
 
 interface QueryFilters {
   [key: string]: unknown;

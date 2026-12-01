@@ -18,3 +18,11 @@ export async function verifyNotificationSession(token: string, className: string
   if (!payload.sub || (payload.role !== "admin" && payload.role !== `head_${section}`)) throw new Error("Not authorized");
   return payload;
 }
+
+export async function verifyAdminSession(token: string) {
+  const { payload } = await jwtVerify(token, key(), {
+    algorithms: ["HS256"], issuer: "daarul-staff", audience: "result-notifications",
+  });
+  if (!payload.sub || payload.role !== "admin") throw new Error("Admin authorization required");
+  return payload;
+}

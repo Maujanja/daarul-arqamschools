@@ -32,10 +32,13 @@ serve(async req => {
     const db = createClient(url, key);
     if (action === "announcements") {
       const { data: student, error: studentError } = await db.from("students")
-        .select("id,parent_id,class").eq("id", session.studentId).maybeSingle();
+        .select("id,parent_id,class,is_graduated").eq("id", session.studentId).maybeSingle();
       if (studentError) throw studentError;
       if (!student || (student.parent_id || student.id) !== session.parentId) {
         return json({ error: "Please sign in again." }, 401);
+      }
+      if (student.is_graduated) {
+        return json({ error: "Parent portal access is no longer active for graduated students." }, 403);
       }
       const now = new Date().toISOString();
       const { data, error } = await db.from("announcements")

@@ -133,7 +133,7 @@ serve(async (req) => {
 
         const { data: rollMatches, error } = await supabase
           .from("students")
-          .select("id, full_name, roll_number, parent_id, class, stream")
+          .select("id, full_name, roll_number, parent_id, class, stream, is_graduated, graduated_year")
           .range(0, 4999);
 
         let student = rollMatches?.find((s: any) => 
@@ -150,6 +150,14 @@ serve(async (req) => {
 
         if (error || !student) {
           response = { success: false, error: "Student name or ID is incorrect" };
+          break;
+        }
+
+        if (student.is_graduated) {
+          response = {
+            success: false,
+            error: "This student has completed Senior 4 and graduated. Parent portal access is no longer active.",
+          };
           break;
         }
 

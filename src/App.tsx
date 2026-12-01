@@ -25,6 +25,7 @@ import ParentLoginsPage from "./pages/ParentLoginsPage";
 import MarketingPage from "./pages/MarketingPage";
 import DormitoriesPage from "./pages/DormitoriesPage";
 import PerformanceLettersPage from "./pages/PerformanceLettersPage";
+import GraduatedStudentsPage from "./pages/GraduatedStudentsPage";
 import NotFound from "./pages/NotFound";
 import InstallPWA from "./components/InstallPWA";
 import IntroSplash from "./components/AppIntro";
@@ -73,6 +74,7 @@ const App = () => (
             <Route path="/marketing" element={<MarketingPage />} />
             <Route path="/dormitories" element={<DormitoriesPage />} />
             <Route path="/performance-letters" element={<PerformanceLettersPage />} />
+            <Route path="/graduated-students" element={<GraduatedStudentsPage />} />
             <Route path="/bulk-sms" element={<Navigate to="/marketing" replace />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

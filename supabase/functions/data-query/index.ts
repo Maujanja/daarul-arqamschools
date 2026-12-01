@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { SECTION_CLASSES } from "../_shared/class-progression.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +43,8 @@ type AllowedTable =
   | "dorm_beds"
   | "dorm_assignments"
   | "dorm_allocation_history"
-  | "dorm_waiting_list";
+  | "dorm_waiting_list"
+  | "academic_year_transitions";
 
 interface QueryRequest {
   table: AllowedTable;
@@ -71,7 +73,8 @@ const readPermissions: Record<string, AllowedTable[]> = {
     "family_groups", "family_group_members", "family_group_installments",
     "result_release_statuses",
     "system_alerts", "marks_entry_windows", "parent_login_events",
-    "dormitories", "dorm_beds", "dorm_assignments", "dorm_allocation_history", "dorm_waiting_list"
+    "dormitories", "dorm_beds", "dorm_assignments", "dorm_allocation_history", "dorm_waiting_list",
+    "academic_year_transitions"
   ],
   teacher: [
     "students", "marks", "teacher_assignments", "teacher_class_students",
@@ -220,7 +223,14 @@ serve(async (req) => {
     // Handle count-only queries
     if (countOnly) {
       let countQuery = supabase.from(table).select("*", { count: "exact", head: true });
-      if (table === "students" && userRole !== "parent") countQuery = countQuery.neq("source", "progress_demo");
+      if (table === "students") {
+        if (userRole !== "parent") countQuery = countQuery.neq("source", "progress_demo");
+        const wantsGraduated = userRole === "admin" && filters && ("is_graduated" in filters || "graduated_year" in filters);
+        if (!wantsGraduated) countQuery = countQuery.eq("is_graduated", false);
+      }
+      if (userRole in SECTION_CLASSES && ["students", "parent_login_events", "marks_entry_windows", "marks_unlock_requests"].includes(table)) {
+        countQuery = countQuery.in("class", SECTION_CLASSES[userRole]);
+      }
       
       // Apply role-based filtering for count queries
       if (userRole === "parent" && userId) {
@@ -278,7 +288,14 @@ serve(async (req) => {
 
     // Build regular query
     let query = supabase.from(table).select(select || "*");
-    if (table === "students" && userRole !== "parent") query = query.neq("source", "progress_demo");
+    if (table === "students") {
+      if (userRole !== "parent") query = query.neq("source", "progress_demo");
+      const wantsGraduated = userRole === "admin" && filters && ("is_graduated" in filters || "graduated_year" in filters);
+      if (!wantsGraduated) query = query.eq("is_graduated", false);
+    }
+    if (userRole in SECTION_CLASSES && ["students", "parent_login_events", "marks_entry_windows", "marks_unlock_requests"].includes(table)) {
+      query = query.in("class", SECTION_CLASSES[userRole]);
+    }
 
     // Apply role-based data filtering for sensitive tables
     if (userRole === "parent" && userId) {
