@@ -76,8 +76,8 @@ export default function AcademicYearsPage() {
   const fetchAcademicYears = async () => {
     setLoading(true);
     const [yearsData, transitionsData] = await Promise.all([
-      fetchTable<AcademicYear>('academic_years', undefined, { column: 'year_name', ascending: false }),
-      fetchTable<TransitionRecord>('academic_year_transitions', undefined, { column: 'created_at', ascending: false }),
+      fetchTable<AcademicYear>('academic_years', undefined, { orderBy: { column: 'year_name', ascending: false } }),
+      fetchTable<TransitionRecord>('academic_year_transitions', undefined, { orderBy: { column: 'created_at', ascending: false } }),
     ]);
     setAcademicYears(yearsData || []);
     setTransitions(transitionsData || []);

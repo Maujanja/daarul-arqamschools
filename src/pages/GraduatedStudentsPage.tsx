@@ -65,7 +65,7 @@ export default function GraduatedStudentsPage() {
     const load = async () => {
       setLoading(true);
       const [gradData, subjectsData] = await Promise.all([
-        fetchTable<GraduatedStudent>('students', { is_graduated: true }, { column: 'full_name', ascending: true }),
+        fetchTable<GraduatedStudent>('students', { is_graduated: true }, { orderBy: { column: 'full_name', ascending: true } }),
         fetchTable<SubjectRow>('subjects'),
       ]);
       if (!active) return;
@@ -100,7 +100,7 @@ export default function GraduatedStudentsPage() {
     setViewingStudent(student);
     setRecordYearFilter('all');
     setRecordsLoading(true);
-    const marks = await fetchTable<StudentMarkRow>('marks', { student_id: student.id }, { column: 'academic_year', ascending: false });
+    const marks = await fetchTable<StudentMarkRow>('marks', { student_id: student.id }, { orderBy: { column: 'academic_year', ascending: false } });
     setStudentMarks(marks || []);
     setRecordsLoading(false);
   };
