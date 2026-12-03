@@ -35,6 +35,8 @@ import { toast } from 'sonner';
 import { useSecureQuery } from '@/hooks/useSecureQuery';
 import { useSecureData } from '@/hooks/useSecureData';
 import { useAuth } from '@/contexts/AuthContext';
+import { RoleCarousel3D, CarouselRole } from '@/components/ui/RoleCarousel3D';
+import { RoleUsersDialog, UserRow } from '@/components/ui/RoleUsersDialog';
 
 interface Teacher {
   id: string;
@@ -102,6 +104,7 @@ export default function UsersPage() {
   const [headsOfSchool, setHeadsOfSchool] = useState<HeadOfSchool[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('teachers');
+  const [openRole, setOpenRole] = useState<string | null>(null);
   
   // Secretary Management
   const [showAddSecretaryDialog, setShowAddSecretaryDialog] = useState(false);
@@ -616,6 +619,79 @@ export default function UsersPage() {
     } catch (error: any) { toast.error(error.message || 'Failed to delete head of school'); }
   };
 
+  // ---------- 3D role cards + users dialog (data comes from the lists above) ----------
+  const COLORS: Record<string, Pick<CarouselRole, 'from' | 'via' | 'to' | 'solid' | 'tint' | 'tint2'>> = {
+    teachers: { from: '#1FA58F', via: '#17665A', to: '#0B2B27', solid: '#1FA58F', tint: '#DDF3EE', tint2: '#F1FBF8' },
+    secretaries: { from: '#E7AE1C', via: '#B9780A', to: '#4D3200', solid: '#E7AE1C', tint: '#FBEFCB', tint2: '#FFF9E6' },
+    accountants: { from: '#3FAE6A', via: '#1E8A4C', to: '#0B3D22', solid: '#3FAE6A', tint: '#DDF3E5', tint2: '#F2FBF5' },
+    heads: { from: '#5B6EE1', via: '#3F4FB5', to: '#1B2260', solid: '#5B6EE1', tint: '#E2E6FB', tint2: '#F3F5FE' },
+    parents: { from: '#E1655B', via: '#B8433A', to: '#5E1F1A', solid: '#E1655B', tint: '#FBE3E0', tint2: '#FEF4F2' },
+    students: { from: '#8E5BD6', via: '#6A3FB0', to: '#2F1A5C', solid: '#8E5BD6', tint: '#EBE2F8', tint2: '#F8F4FD' },
+  };
+  const roleCards: CarouselRole[] = [
+    { id: 'teachers', title: 'Teachers', subtitle: 'Walimu', icon: Shield, count: hosFilteredTeachers.length, ...COLORS.teachers },
+    ...(user?.role === 'admin'
+      ? [
+          { id: 'secretaries', title: 'Secretaries', subtitle: 'Makatibu', icon: UserCog, count: secretaries.length, ...COLORS.secretaries },
+          { id: 'accountants', title: 'Accountants', subtitle: 'Wahasibu', icon: DollarSign, count: accountants.length, ...COLORS.accountants },
+          { id: 'heads', title: 'Heads of School', subtitle: 'Wakuu wa Shule', icon: School, count: headsOfSchool.length, ...COLORS.heads },
+          { id: 'parents', title: 'Parents', subtitle: 'Wazazi / Walezi', icon: Users, count: parents.length, ...COLORS.parents },
+        ]
+      : []),
+    { id: 'students', title: 'Students', subtitle: 'Wanafunzi', icon: GraduationCap, count: hosFilteredStudents.length, ...COLORS.students },
+  ];
+
+  const rowsFor = (id: string): UserRow[] => {
+    switch (id) {
+      case 'teachers':
+        return filteredTeachers.map((t) => ({
+          id: t.id, name: t.full_name, username: t.email, secret: t.password_hash || '',
+          lines: [
+            { label: 'Subjects', value: t.subjects.length > 0 ? t.subjects.join(', ') : 'None' },
+            { label: 'Classes', value: t.classes.length > 0 ? t.classes.join(', ') : 'None' },
+          ],
+          onView: () => handleViewTeacher(t), onEdit: () => handleOpenEditTeacher(t), onDelete: () => handleDeleteTeacher(t.id),
+        }));
+      case 'secretaries':
+        return filteredSecretaries.map((x) => ({
+          id: x.id, name: x.full_name, username: x.username, secret: x.password_hash || '',
+          onEdit: () => handleOpenEditSecretary(x), onDelete: () => handleDeleteSecretary(x.id),
+        }));
+      case 'accountants':
+        return filteredAccountants.map((x) => ({
+          id: x.id, name: x.full_name, username: x.username, secret: x.password_hash || '',
+          onEdit: () => handleOpenEditAccountant(x), onDelete: () => handleDeleteAccountant(x.id),
+        }));
+      case 'heads':
+        return filteredHeads.map((x) => ({
+          id: x.id, name: x.full_name, username: x.username, secret: x.password_hash || '', subtitle: x.department,
+          onEdit: () => handleOpenEditHead(x), onDelete: () => handleDeleteHead(x.id),
+        }));
+      case 'parents':
+        return filteredParents.map((x) => ({
+          id: x.id, name: x.full_name, username: x.email,
+          lines: x.phone ? [{ label: 'Phone', value: x.phone }] : [],
+          onDelete: () => handleDeleteParent(x.id),
+        }));
+      case 'students':
+        return filteredStudents.map((x) => ({
+          id: x.id, name: x.full_name, subtitle: `${x.class} • ${x.roll_number}`,
+          onDelete: () => handleDeleteStudent(x.id),
+        }));
+      default:
+        return [];
+    }
+  };
+  const addFor: Record<string, { label: string; run: () => void } | undefined> = {
+    teachers: user?.role === 'admin' ? { label: 'Add Teacher', run: () => setShowAddTeacherDialog(true) } : undefined,
+    secretaries: { label: 'Add Secretary', run: () => setShowAddSecretaryDialog(true) },
+    accountants: { label: 'Add Accountant', run: () => setShowAddAccountantDialog(true) },
+    heads: { label: 'Add Head of School', run: () => setShowAddHeadDialog(true) },
+    parents: { label: 'Add Parent', run: () => setShowAddParentDialog(true) },
+    students: { label: 'Add Student', run: () => setShowAddStudentDialog(true) },
+  };
+  const activeRole = roleCards.find((r) => r.id === openRole) || null;
+
   if (loading) {
     return (
       <DashboardLayout>
@@ -632,336 +708,30 @@ export default function UsersPage() {
         {/* Header */}
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">User Management</h1>
-          <p className="text-muted-foreground mt-1">Manage teachers, parents, and students</p>
+          <p className="text-muted-foreground mt-1">Choose a role to see its users, usernames and passwords</p>
         </div>
 
-        {/* Search */}
-        <div className="card-elevated p-6 animate-fade-in">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <Input
-              placeholder="Search users..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 input-enhanced"
-            />
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="animate-fade-in">
-          {user?.role === 'admin' ? (
-            <TabsList className="grid w-full grid-cols-6 mb-6">
-              <TabsTrigger value="teachers" className="flex items-center gap-1 text-xs">
-                <Shield className="w-3.5 h-3.5" />
-                Teachers ({filteredTeachers.length})
-              </TabsTrigger>
-              <TabsTrigger value="secretaries" className="flex items-center gap-1 text-xs">
-                <UserCog className="w-3.5 h-3.5" />
-                Secretaries ({filteredSecretaries.length})
-              </TabsTrigger>
-              <TabsTrigger value="accountants" className="flex items-center gap-1 text-xs">
-                <DollarSign className="w-3.5 h-3.5" />
-                Accountants ({filteredAccountants.length})
-              </TabsTrigger>
-              <TabsTrigger value="heads" className="flex items-center gap-1 text-xs">
-                <School className="w-3.5 h-3.5" />
-                Heads ({filteredHeads.length})
-              </TabsTrigger>
-              <TabsTrigger value="parents" className="flex items-center gap-1 text-xs">
-                <Users className="w-3.5 h-3.5" />
-                Parents ({filteredParents.length})
-              </TabsTrigger>
-              <TabsTrigger value="students" className="flex items-center gap-1 text-xs">
-                <GraduationCap className="w-3.5 h-3.5" />
-                Students ({filteredStudents.length})
-              </TabsTrigger>
-            </TabsList>
-          ) : (
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="teachers" className="flex items-center gap-1 text-xs">
-                <Shield className="w-3.5 h-3.5" />
-                Teachers ({filteredTeachers.length})
-              </TabsTrigger>
-              <TabsTrigger value="students" className="flex items-center gap-1 text-xs">
-                <GraduationCap className="w-3.5 h-3.5" />
-                Students ({filteredStudents.length})
-              </TabsTrigger>
-            </TabsList>
-          )}
-
-          {/* Teachers Tab */}
-          <TabsContent value="teachers">
-            {user?.role === 'admin' && (
-              <div className="flex justify-end mb-4">
-                <Button onClick={() => setShowAddTeacherDialog(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Teacher
-                </Button>
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredTeachers.map((teacher) => (
-                <div key={teacher.id} className="card-elevated p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
-                        <Shield className="w-5 h-5 text-accent" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{teacher.full_name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{teacher.email}</p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleViewTeacher(teacher)}>
-                          View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleOpenEditTeacher(teacher)}>
-                          Edit Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => handleDeleteTeacher(teacher.id)}
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="mt-3 pt-3 border-t space-y-1">
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-medium">Password:</span> {teacher.password_hash || 'Not set'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-medium">Subjects:</span> {teacher.subjects.length > 0 ? teacher.subjects.join(', ') : 'None'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-medium">Classes:</span> {teacher.classes.length > 0 ? teacher.classes.join(', ') : 'None'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Secretaries Tab */}
-          <TabsContent value="secretaries">
-            <div className="flex justify-end mb-4">
-              <Button onClick={() => setShowAddSecretaryDialog(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Secretary
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredSecretaries.map((secretary) => (
-                <div key={secretary.id} className="card-elevated p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center">
-                        <UserCog className="w-5 h-5 text-warning" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{secretary.full_name}</p>
-                        <p className="text-xs text-muted-foreground truncate">@{secretary.username}</p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleOpenEditSecretary(secretary)}>
-                          Edit Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => handleDeleteSecretary(secretary.id)}
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="mt-3 pt-3 border-t space-y-1">
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-medium">Password:</span> {secretary.password_hash || 'Not set'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Accountants Tab */}
-          <TabsContent value="accountants">
-            <div className="flex justify-end mb-4">
-              <Button onClick={() => setShowAddAccountantDialog(true)}><Plus className="w-4 h-4 mr-2" />Add Accountant</Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredAccountants.map((acc) => (
-                <div key={acc.id} className="card-elevated p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center"><DollarSign className="w-5 h-5 text-success" /></div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{acc.full_name}</p>
-                        <p className="text-xs text-muted-foreground truncate">@{acc.username}</p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleOpenEditAccountant(acc)}>Edit Details</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteAccountant(acc.id)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="mt-3 pt-3 border-t space-y-1">
-                    <p className="text-xs text-muted-foreground"><span className="font-medium">Password:</span> {acc.password_hash || 'Not set'}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Heads of School Tab */}
-          <TabsContent value="heads">
-            <div className="flex justify-end mb-4">
-              <Button onClick={() => setShowAddHeadDialog(true)}><Plus className="w-4 h-4 mr-2" />Add Head of School</Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredHeads.map((head) => (
-                <div key={head.id} className="card-elevated p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center"><School className="w-5 h-5 text-accent" /></div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{head.full_name}</p>
-                        <p className="text-xs text-muted-foreground truncate">@{head.username} • {head.department}</p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleOpenEditHead(head)}>Edit Details</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteHead(head.id)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="mt-3 pt-3 border-t space-y-1">
-                    <p className="text-xs text-muted-foreground"><span className="font-medium">Department:</span> {head.department}</p>
-                    <p className="text-xs text-muted-foreground"><span className="font-medium">Password:</span> {head.password_hash || 'Not set'}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Parents Tab */}
-          <TabsContent value="parents">
-            <div className="flex justify-end mb-4">
-              <Button onClick={() => setShowAddParentDialog(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Parent
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredParents.map((parent) => (
-                <div key={parent.id} className="card-elevated p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        <Users className="w-5 h-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{parent.full_name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{parent.email}</p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => handleDeleteParent(parent.id)}
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Students Tab */}
-          <TabsContent value="students">
-            <div className="flex justify-end mb-4">
-              <Button onClick={() => setShowAddStudentDialog(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Student
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredStudents.map((student) => (
-                <div key={student.id} className="card-elevated p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center">
-                        <GraduationCap className="w-5 h-5 text-success" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-card-foreground truncate">{student.full_name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {student.class} • {student.roll_number}
-                        </p>
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => handleDeleteStudent(student.id)}
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        {/* Empty States */}
-        {activeTab === 'teachers' && filteredTeachers.length === 0 && (
-          <div className="card-elevated p-12 text-center">
-            <UserCog className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold text-lg text-card-foreground mb-2">No teachers</h3>
-            <p className="text-muted-foreground">Go to Teachers page to add teachers</p>
-          </div>
-        )}
+        {/* 3D role cards */}
+        <RoleCarousel3D
+          roles={roleCards}
+          onOpen={(id) => {
+            setSearchQuery('');
+            setActiveTab(id);
+            setOpenRole(id);
+          }}
+        />
       </div>
+
+      <RoleUsersDialog
+        open={openRole !== null}
+        onOpenChange={(o) => { if (!o) { setOpenRole(null); setSearchQuery(''); } }}
+        role={activeRole}
+        rows={openRole ? rowsFor(openRole) : []}
+        query={searchQuery}
+        onQuery={setSearchQuery}
+        onAdd={openRole ? addFor[openRole]?.run : undefined}
+        addLabel={openRole ? addFor[openRole]?.label : undefined}
+      />
 
       {/* Add Student Dialog */}
       <Dialog open={showAddStudentDialog} onOpenChange={setShowAddStudentDialog}>
