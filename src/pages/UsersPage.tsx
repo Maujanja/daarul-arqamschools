@@ -635,7 +635,6 @@ export default function UsersPage() {
           { id: 'secretaries', title: 'Secretaries', subtitle: 'Makatibu', icon: UserCog, count: secretaries.length, ...COLORS.secretaries },
           { id: 'accountants', title: 'Accountants', subtitle: 'Wahasibu', icon: DollarSign, count: accountants.length, ...COLORS.accountants },
           { id: 'heads', title: 'Heads of School', subtitle: 'Wakuu wa Shule', icon: School, count: headsOfSchool.length, ...COLORS.heads },
-          { id: 'parents', title: 'Parents', subtitle: 'Wazazi / Walezi', icon: Users, count: parents.length, ...COLORS.parents },
         ]
       : []),
     { id: 'students', title: 'Students', subtitle: 'Wanafunzi', icon: GraduationCap, count: hosFilteredStudents.length, ...COLORS.students },
