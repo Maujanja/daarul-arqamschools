@@ -527,7 +527,7 @@ function RoomsTab2D({ data }: { data: DormData }) {
   );
 }
 
-const Dorm3DTab = lazy(() => import('./Dorm3DTab'));
+const Dorm3DTab = lazy(() => import('./DormHouse3D'));
 
 export function RoomsTab({ data }: { data: DormData }) {
   const [view, setView] = useState<'2d' | '3d'>('2d');
